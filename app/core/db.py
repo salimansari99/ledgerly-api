@@ -1,37 +1,53 @@
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, declarative_base
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
-DATABASE_URL="sqlite:///./expense.db"
+# Load environment variables
+class Settings(BaseSettings):
+    DATABASE_URL: str
+
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        extra="ignore"
+    )
 
 
-# create engine
+settings = Settings()
+
+
+# Database URL
+DATABASE_URL = settings.DATABASE_URL
+
+print("Database URL:", DATABASE_URL)  # Debug
+
+
+# Create engine
 engine = create_engine(
     DATABASE_URL,
     connect_args={
-        "check_same_thread":False
-    }
+        "check_same_thread": False
+    } if DATABASE_URL.startswith("sqlite") else {}
 )
 
-#session
 
+# Session
 LocalSession = sessionmaker(
     autoflush=False,
     autocommit=False,
     bind=engine
 )
 
-#dependency
-#this is used as a fastapi dependency
+
+# FastAPI dependency
 def get_session():
     db = LocalSession()
 
     try:
-        # this gives session to the fastapi
         yield db
     finally:
-        # always executed: db close hona important hai
         db.close()
 
 
+# Base model
 Base = declarative_base()

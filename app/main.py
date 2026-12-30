@@ -1,4 +1,5 @@
 from fastapi import FastAPI
+from app.config import settings
 from app.schemas.api import ApiResponse
 
 from app.core.db import Base, engine
@@ -14,7 +15,7 @@ from app.routers.auth import auth_router
 Base.metadata.create_all(bind=engine)
 
 
-app = FastAPI()
+app = FastAPI(title=settings.APP_NAME)
 
 app.include_router(expense_router)
 app.include_router(user_router)
