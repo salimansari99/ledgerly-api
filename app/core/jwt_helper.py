@@ -1,0 +1,42 @@
+from fastapi import HTTPException, status
+from jose import jwt
+from jose.exceptions import JWEError
+from datetime import datetime, timezone, timedelta
+
+SECRET_KEY="my-secret-key"
+ALGORITHM="HS256"
+ACCESS_TOKEN_EXPIRES_MINUTES=30
+
+def create_access_token(data: dict, expires_delta: timedelta | None = None):
+    to_encode = data.copy()
+
+    if expires_delta:
+        expire = datetime.now(timezone.utc) + expires_delta
+    else:
+        expire = datetime.now(timezone.utc) + timedelta(minutes=ACCESS_TOKEN_EXPIRES_MINUTES)
+
+    to_encode.update({
+        "exp": expire
+    })
+
+    encoded_token = jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
+    return encoded_token
+
+def verify_access_token(token:str):
+    try:
+        payload = jwt.decode(token, SECRET_KEY, algorithms=ALGORITHM)
+        return payload
+    except JWEError:
+        print("INvalid token!!")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid token!!")
+
+
+
+
+if __name__ == "__main__":
+    print("this is main module", __name__)
+    encoded_token = create_access_token({"name": "salim"})
+    payload = verify_access_token(encoded_token)
+    print(encoded_token)
+    print(payload)
+
