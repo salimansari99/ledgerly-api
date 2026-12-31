@@ -5,6 +5,7 @@ from app.schemas.user import LoginRequestDto, LoginResponseDto, UserResponseDto
 from app.core.db import get_session
 from app.core.security import verify_password
 from app.core.jwt_helper import create_access_token
+from app.core.secure_middleware import get_current_user
 
 auth_router = APIRouter(
     prefix="/auth",
@@ -29,3 +30,9 @@ def login_user(login_request_dto: LoginRequestDto, session: Session = Depends(ge
         access_token=access_token,
         user=UserResponseDto.model_validate(user)
     )
+
+@auth_router.get("/me", response_model=UserResponseDto)
+def get_current_user_profile(
+    current_user: User = Depends(get_current_user)
+):
+    return current_user
